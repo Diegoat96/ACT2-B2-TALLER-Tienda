@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Tienda La Bendicion — Detalles de Pedido</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+    <style>
+        :root{
+            --navy:#0f1f3d;--navy-mid:#1a3260;--blue:#2563eb;--blue-lt:#3b82f6;
+            --amber:#f59e0b;--green:#10b981;--red:#ef4444;--red-dk:#dc2626;
+            --purple:#8b5cf6;--purple-dk:#7c3aed;
+            --bg:#f0f4f8;--surface:#ffffff;--border:#d1dae8;
+            --text:#1e293b;--text-muted:#64748b;
+            --radius:12px;--shadow:0 4px 24px rgba(15,31,61,.09);
+        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+        .navbar{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 100%);height:68px;padding:0 48px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 20px rgba(15,31,61,.28);position:sticky;top:0;z-index:200}
+        .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+        .logo-mark{width:40px;height:40px;background:var(--amber);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--navy)}
+        .brand-name{color:#fff;font-size:1.2rem;font-weight:700}
+        .nav-right{display:flex;align-items:center;gap:16px}
+        .nav-user{color:rgba(255,255,255,.7);font-size:.84rem}
+        .nav-user strong{color:#fff}
+        .btn-nav{padding:8px 20px;background:rgba(255,255,255,.1);color:#fff;border-radius:8px;font-size:.84rem;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.18);transition:all .2s}
+        .btn-nav:hover{background:rgba(255,255,255,.22)}
+        .main{padding:40px 48px;max-width:1260px;margin:0 auto}
+        .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:16px}
+        .page-header-left{display:flex;align-items:center;gap:16px}
+        .page-icon{width:52px;height:52px;background:linear-gradient(135deg,var(--purple),var(--purple-dk));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 20px rgba(139,92,246,.3)}
+        .page-header h1{font-size:1.7rem;font-weight:800;color:var(--navy)}
+        .page-header p{font-size:.85rem;color:var(--text-muted);margin-top:2px}
+        .btn-home{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:var(--surface);color:var(--text);border-radius:10px;font-size:.86rem;font-weight:600;text-decoration:none;border:2px solid var(--border);transition:all .2s}
+        .btn-home:hover{border-color:var(--blue);color:var(--blue)}
+        .alert{padding:12px 16px;border-radius:10px;font-size:.86rem;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+        .alert-success{background:rgba(16,185,129,.1);color:#065f46;border-left:4px solid var(--green)}
+        .alert-error{background:rgba(239,68,68,.1);color:#991b1b;border-left:4px solid var(--red)}
+        .card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+        .card-header{padding:20px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+        .card-header h2{font-size:1rem;font-weight:700;color:var(--navy)}
+        .record-count{background:rgba(139,92,246,.1);color:var(--purple-dk);padding:4px 12px;border-radius:20px;font-size:.78rem;font-weight:700}
+        .table-wrap{overflow-x:auto}
+        table{width:100%;border-collapse:collapse}
+        thead tr{background:linear-gradient(135deg,var(--navy),var(--navy-mid))}
+        thead th{padding:14px 18px;text-align:left;font-size:.78rem;font-weight:700;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+        thead th:first-child{width:50px;text-align:center}
+        tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+        tbody tr:hover{background:#f8fafc}
+        tbody tr:last-child{border-bottom:none}
+        td{padding:14px 18px;font-size:.9rem;color:var(--text)}
+        td:first-child{text-align:center}
+        input[type="radio"]{width:16px;height:16px;accent-color:var(--purple-dk);cursor:pointer}
+        .badge-id{display:inline-flex;align-items:center;justify-content:center;background:rgba(15,31,61,.07);color:var(--navy);font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:6px}
+        .badge-pedido{display:inline-flex;align-items:center;background:rgba(239,68,68,.1);color:#991b1b;font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:6px}
+        .badge-prod{display:inline-flex;align-items:center;background:rgba(16,185,129,.1);color:#065f46;font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:6px}
+        .cant-cell{font-weight:700;color:var(--navy);text-align:center}
+        .price-cell{font-weight:700;color:var(--purple-dk)}
+        .table-actions{padding:20px 28px;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:10px;font-family:'Sora',sans-serif;font-size:.86rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none;white-space:nowrap}
+        .btn-green{background:var(--green);color:#fff}
+        .btn-green:hover{background:#059669;transform:translateY(-1px);box-shadow:0 5px 15px rgba(16,185,129,.3)}
+        .btn-blue{background:var(--blue);color:#fff}
+        .btn-blue:hover{background:#1d4ed8;transform:translateY(-1px);box-shadow:0 5px 15px rgba(37,99,235,.3)}
+        .btn-red{background:var(--red);color:#fff}
+        .btn-red:hover{background:var(--red-dk);transform:translateY(-1px);box-shadow:0 5px 15px rgba(239,68,68,.3)}
+        .btn-gray{background:var(--bg);color:var(--text);border:2px solid var(--border)}
+        .btn-gray:hover{border-color:var(--blue);color:var(--blue)}
+        .btn-outline{background:transparent;color:var(--text-muted);border:2px solid var(--border)}
+        .btn-outline:hover{border-color:var(--navy);color:var(--navy)}
+        .form-section{margin-top:28px}
+        .form-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow)}
+        .form-card-header{padding:22px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px}
+        .form-header-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+        .fh-green{background:rgba(16,185,129,.12)}
+        .fh-blue{background:rgba(37,99,235,.12)}
+        .fh-red{background:rgba(239,68,68,.12)}
+        .form-card-header h2{font-size:1.05rem;font-weight:700;color:var(--navy)}
+        .form-card-header p{font-size:.82rem;color:var(--text-muted);margin-top:2px}
+        .form-body{padding:28px}
+        .form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+        .form-group{display:flex;flex-direction:column;gap:7px}
+        .form-group label{font-size:.8rem;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.5px}
+        .form-group input,.form-group select{padding:12px 16px;border:2px solid var(--border);border-radius:10px;font-family:'Sora',sans-serif;font-size:.92rem;color:var(--text);background:var(--surface);outline:none;transition:border-color .2s,box-shadow .2s}
+        .form-group input:focus,.form-group select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,.12)}
+        .form-group input[readonly]{background:#f8fafc;color:var(--text-muted)}
+        .delete-warning{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:18px 20px;margin-bottom:24px;display:flex;gap:14px;align-items:flex-start}
+        .delete-warning .icon{font-size:24px;flex-shrink:0}
+        .delete-warning strong{display:block;color:var(--red-dk);margin-bottom:4px;font-size:.92rem}
+        .delete-warning span{font-size:.85rem;color:var(--text-muted)}
+        .form-actions{padding:20px 28px;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+        .empty-state{padding:60px 28px;text-align:center}
+        .empty-state .icon{font-size:48px;margin-bottom:16px}
+        .empty-state h3{font-size:1.05rem;font-weight:700;color:var(--navy);margin-bottom:6px}
+        .empty-state p{font-size:.88rem;color:var(--text-muted)}
+        @media(max-width:768px){.main{padding:24px 20px}.navbar{padding:0 20px}.page-header{flex-direction:column;align-items:flex-start}}
+                .btn-logout{
+            padding:8px 20px;background:rgba(255,255,255,.1);color:#fff;
+            border-radius:8px;font-size:.84rem;font-weight:600;
+            text-decoration:none;border:1px solid rgba(255,255,255,.18);
+            transition:all .2s;font-family:'Sora',sans-serif;
+        }
+        .btn-logout:hover{background:rgba(255,255,255,.22)}
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+
+        <div class="logo-mark">T</div>
+        <span class="brand-name">Tienda La Bendicion</span>
+    </a>
+    <div class="nav-right">
+        <span class="nav-user">Hola, <span sec:authorize="isAuthenticated()" sec:authentication="name"></span></span>
+        <form th:action="@{/logout}" method="post" >
+            <button class="btn-logout">Cerrar sesión</button>
+        </form>
+    </div>
+</nav>
+
+<main class="main">
+
+    <div class="page-header">
+        <div class="page-header-left">
+            <div class="page-icon">📋</div>
+            <div>
+                <h1>Detalles de Pedido</h1>
+                <p>Gestiona los ítems, cantidades y precios de cada pedido</p>
+            </div>
+        </div>
+        <a th:href="@{/home}" class="btn-home">← Volver al Inicio</a>
+    </div>
+
+    <div th:if="${mensajeExito}" class="alert alert-success">✅ <span th:text="${mensajeExito}"></span></div>
+    <div th:if="${mensajeError}"  class="alert alert-error">❌ <span th:text="${mensajeError}"></span></div>
+
+    <!-- TABLA -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Listado de Detalles de Pedido</h2>
+            <span class="record-count" th:text="${detallePedido != null ? detallePedido.size() + ' registros' : '0 registros'}">0 registros</span>
+        </div>
+        <form th:action="@{/detallePedido/accion}" method="get">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Sel.</th>
+                        <th>ID</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Pedido</th>
+                        <th>Producto</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${detallePedido == null or detallePedido.empty}">
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="icon">📋</div>
+                                <h3>Sin detalles registrados</h3>
+                                <p>Presiona "Nuevo" para agregar el primer detalle de pedido.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:each="d : ${detallePedido}">
+                        <td><input type="radio" name="id" th:value="${d.idDetalle}" required/></td>
+                        <td><span class="badge-id" th:text="${d.idDetalle}">#</span></td>
+                        <td class="cant-cell" th:text="${d.cantidad}">—</td>
+                        <td class="price-cell" th:text="'Q ' + ${#numbers.formatDecimal(d.precioUnitario,1,2)}">—</td>
+                        <td>
+                                <span class="badge-pedido"
+                                      th:text="${d.pedido != null ? 'Pedido #' + d.pedido.idPedido : 'Sin pedido'}">—</span>
+                        </td>
+                        <td>
+                                <span class="badge-prod"
+                                      th:text="${d.producto != null ? d.producto.nombreProducto : 'Sin producto'}">—</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-actions">
+                <a th:href="@{/detallePedido(action='nuevo')}" class="btn btn-green">➕ Nuevo</a>
+                <button type="submit" name="action" value="editar"   class="btn btn-blue">✏️ Actualizar</button>
+                <button type="submit" name="action" value="eliminar" class="btn btn-red">🗑️ Eliminar</button>
+                <a th:href="@{/detallePedido}" class="btn btn-gray">↻ Cargar</a>
+            </div>
+        </form>
+    </div>
+
+
+    <div class="form-section" th:if="${param.action != null and param.action[0] == 'nuevo'}">
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="form-header-icon fh-green">➕</div>
+                <div>
+                    <h2>Nuevo Detalle de Pedido</h2>
+                    <p>Agrega un ítem a un pedido existente</p>
+                </div>
+            </div>
+            <form th:action="@{/detallePedido/guardar}" method="post">
+                <div class="form-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="cantidad">Cantidad</label>
+                            <input type="number" id="cantidad" name="cantidad"
+                                   placeholder="Ej: 2" min="1" required/>
+                        </div>
+                        <div class="form-group">
+                            <label for="precioU">Precio Unitario (Q)</label>
+                            <input type="number" id="precioU" name="precioUnitario"
+                                   placeholder="0.00" step="0.01" min="0" required/>
+                        </div>
+                        <div class="form-group">
+                            <label for="pedido">Pedido</label>
+                            <select id="pedido" name="idPedido" required>
+                                <option value="">— Seleccionar pedido —</option>
+                                <option th:each="p : ${pedidos}"
+                                        th:value="${p.idPedido}"
+                                        th:text="'Pedido #' + ${p.idPedido} + ' — ' + ${p.fechaPedido}">Pedido</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="producto">Producto</label>
+                            <select id="producto" name="idProducto" required>
+                                <option value="">— Seleccionar producto —</option>
+                                <option th:each="pr : ${productos}"
+                                        th:value="${pr.idProducto}"
+                                        th:text="${pr.nombreProducto} + ' (Q ' + ${pr.precioProducto} + ')'">Producto</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-green">✅ Agregar</button>
+                    <a th:href="@{/detallePedido}" class="btn btn-outline">✖ Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div class="form-section" th:if="${param.action != null and param.action[0] == 'editar'}">
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="form-header-icon fh-blue">✏️</div>
+                <div>
+                    <h2>Actualizar Detalle de Pedido</h2>
+                    <p>Modifica los datos del detalle seleccionado</p>
+                </div>
+            </div>
+            <form th:action="@{/detallePedido/actualizar}" method="post">
+                <div class="form-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>ID</label>
+                            <input type="number" name="idDetalle"
+                                   th:value="${detallePedidoEditar != null ? detallePedidoEditar.idDetalle : ''}" readonly/>
+                        </div>
+                        <div class="form-group">
+                            <label>Cantidad</label>
+                            <input type="number" name="cantidad"
+                                   th:value="${detallePedidoEditar != null ? detallePedidoEditar.cantidad : ''}"
+                                   min="1" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Precio Unitario (Q)</label>
+                            <input type="number" name="precioUnitario"
+                                   th:value="${detallePedidoEditar != null ? detallePedidoEditar.precioUnitario : ''}"
+                                   step="0.01" min="0" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Pedido</label>
+                            <select name="idPedido" required>
+                                <option value="">— Seleccionar —</option>
+                                <option th:each="p : ${pedidos}"
+                                        th:value="${p.idPedido}"
+                                        th:text="'Pedido #' + ${p.idPedido} + ' — ' + ${p.fechaPedido}"
+                                        th:selected="${detallePedidoEditar != null and detallePedidoEditar.pedido != null and detallePedidoEditar.pedido.idPedido == p.idPedido}">
+                                    Pedido
+                                </option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Producto</label>
+                            <select name="idProducto" required>
+                                <option value="">— Seleccionar —</option>
+                                <option th:each="pr : ${productos}"
+                                        th:value="${pr.idProducto}"
+                                        th:text="${pr.nombreProducto}"
+                                        th:selected="${detallePedidoEditar != null and detallePedidoEditar.producto != null and detallePedidoEditar.producto.idProducto == pr.idProducto}">
+                                    Producto
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-blue">💾 Guardar Cambios</button>
+                    <a th:href="@{/detallePedido}" class="btn btn-outline">✖ Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div class="form-section" th:if="${param.action != null and param.action[0] == 'eliminar'}">
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="form-header-icon fh-red">🗑️</div>
+                <div>
+                    <h2>Eliminar Detalle de Pedido</h2>
+                    <p>Esta acción no se puede deshacer</p>
+                </div>
+            </div>
+            <form th:action="@{/detallePedido/eliminar}" method="post">
+                <div class="form-body">
+                    <div class="delete-warning">
+                        <span class="icon">⚠️</span>
+                        <div>
+                            <strong>¿Estás seguro de que deseas eliminar este detalle?</strong>
+                            <span>Se eliminará este ítem del pedido permanentemente.</span>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>ID del Detalle</label>
+                            <input type="number" name="idDetalle"
+                                   th:value="${detallePedidoEditar != null ? detallePedidoEditar.idDetalle : ''}" readonly/>
+                        </div>
+                        <div class="form-group">
+                            <label>Cantidad</label>
+                            <input type="text"
+                                   th:value="${detallePedidoEditar != null ? detallePedidoEditar.cantidad : ''}" readonly/>
+                        </div>
+                        <div class="form-group">
+                            <label>Precio Unitario</label>
+                            <input type="text"
+                                   th:value="${detallePedidoEditar != null ? 'Q ' + detallePedidoEditar.precioUnitario : ''}" readonly/>
+                        </div>
+                        <div class="form-group">
+                            <label>Producto</label>
+                            <input type="text"
+                                   th:value="${detallePedidoEditar != null and detallePedidoEditar.producto != null ? detallePedidoEditar.producto.nombreProducto : ''}" readonly/>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-red">🗑️ Confirmar Eliminación</button>
+                    <a th:href="@{/detallePedido}" class="btn btn-outline">✖ Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

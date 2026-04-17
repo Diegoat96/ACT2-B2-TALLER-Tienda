@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Tienda La Bendicion — Login</title>
+    <style>
+        :root {
+            --navy:      #0f1f3d;
+            --navy-mid:  #1a3260;
+            --blue:      #2563eb;
+            --blue-lt:   #3b82f6;
+            --amber:     #f59e0b;
+            --bg:        #f0f4f8;
+            --surface:   #ffffff;
+            --border:    #d1dae8;
+            --text:      #1e293b;
+            --text-muted:#64748b;
+            --radius:    12px;
+            --shadow:    0 4px 24px rgba(15,31,61,.10);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        .auth-wrap {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* Lado Izquierdo - Branding */
+        .auth-brand {
+            background: linear-gradient(145deg, var(--navy) 0%, var(--navy-mid) 60%, var(--blue) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-brand .logo-mark {
+            width: 80px;
+            height: 80px;
+            background: var(--amber);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--navy);
+            margin-bottom: 28px;
+            box-shadow: 0 8px 32px rgba(245, 158, 11, 0.35);
+        }
+
+        .auth-brand h1 { color: #fff; font-size: 2.4rem; font-weight: 800; text-align: center; }
+        .auth-brand p { color: rgba(255,255,255,.6); margin-top: 14px; text-align: center; max-width: 300px; line-height: 1.7; }
+
+        /* Lado Derecho - Formulario */
+        .auth-form-side {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 80px;
+            background: var(--bg);
+        }
+
+        .auth-card { width: 100%; max-width: 420px; }
+        .auth-card h2 { font-size: 1.8rem; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+        .auth-card .subtitle { color: var(--text-muted); font-size: .9rem; margin-bottom: 36px; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 7px; text-transform: uppercase; }
+        .form-group input {
+            width: 100%;
+            padding: 13px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: .93rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .form-group input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(37,99,235,.1); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+        .btn-primary { background: var(--blue); color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,.35); }
+
+        .auth-link { text-align: center; margin-top: 24px; font-size: .88rem; color: var(--text-muted); }
+        .auth-link a { color: var(--blue); font-weight: 600; text-decoration: none; }
+
+        /* Alertas de error */
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            border-left: 4px solid #ef4444;
+        }
+
+        @media(max-width:900px){
+            .auth-wrap { grid-template-columns: 1fr; }
+            .auth-brand { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-wrap">
+    <div class="auth-brand">
+        <div class="logo-mark">T</div>
+        <h1>Tienda La Bendicion</h1>
+        <p>Gestiona tus productos, usuarios y pedidos con un sistema profesional y seguro.</p>
+    </div>
+
+    <div class="auth-form-side">
+        <div class="auth-card">
+            <h2>Bienvenido de vuelta</h2>
+            <p class="subtitle">Ingresa tus credenciales para administrar la tienda</p>
+
+            <form th:action="@{/login}" method="post">
+
+                <div th:if="${param.error}" class="alert-error">
+                    Usuario o contraseña incorrectos. Verifica tus datos.
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Nombre de Usuario</label>
+                    <input type="text" id="username" name="username" placeholder="Tu usuario" required autofocus/>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" name="password" placeholder="••••••••" required/>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Entrar al Sistema →</button>
+            </form>
+
+            <div class="auth-link">
+                ¿No tienes una cuenta? <a th:href="@{/register}">Regístrate aquí</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
